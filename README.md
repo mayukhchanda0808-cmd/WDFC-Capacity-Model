@@ -36,7 +36,7 @@ Instead of asking when train paths run out, the `Tonnage_Levers` tab asks how ma
 
 The gains interact, so they do not add up to 33%. The double-stack figure depends on an unsourced assumption (a single-stack train carries 50% of a double-stack train's tonnage). At 60% it falls to 8%, and at 70% to 6%. The tab shows this sensitivity.
 
-**One correction to the original model:** its payload inputs treat every container train as double-stack, but only about 30% were at JNPT in late 2026. Rebased to that share, net tonnes per train fall from 3,690 to about 2,960, so the original throughput headline (265 kt/day, 97 MTPA per direction) is overstated by roughly 20%. The original numbers are left unchanged in the workbook, and the tab includes a check row that reproduces them.
+**One correction to the original model:** its payload inputs treat every container train as double-stack, but only about 30% were at JNPT in late 2026. Rebased to that share, net tonnes per train fall from 3,690 to about 2,960, so the original throughput headline (265 kt/day, 97 MTPA per direction) is about 25% too high (the rebased figure is 20% lower). The original numbers are left unchanged in the workbook, and the tab includes a check row that reproduces them.
 
 ## Repository layout
 
