@@ -16,7 +16,7 @@ The model uses 75% (B33) as the sustainable utilisation of the whole 21-hour ope
 
 ## 4. Payload assumes all container trains are double-stack
 
-Container payloads (B26, B27) are double-stack figures applied to every container train. About 30% of JNPT trains were double-stacked in November 2026. Rebased, net tonnes per train fall from 3,690 to about 2,960, and the original throughput headline (265.7 kt per day, 97 MTPA per direction) is overstated by roughly 20%. The `Tonnage_Levers` tab quantifies this, and the original cells are left as built so the change is visible.
+Container payloads (B26, B27) are double-stack figures applied to every container train. About 30% of JNPT trains were double-stacked in November 2026. Rebased, net tonnes per train fall from 3,690 to about 2,960, and the original throughput headline (265.7 kt per day, 97 MTPA per direction) is about 25% too high (the rebased figure is 20% lower). The `Tonnage_Levers` tab quantifies this, and the original cells are left as built so the change is visible.
 
 The 30% figure comes from one operator (CONCOR) and is used here as a proxy for the corridor.
 
