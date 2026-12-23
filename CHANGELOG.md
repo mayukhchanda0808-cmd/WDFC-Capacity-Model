@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1
+
+### Changed
+- The chart and README headline now cover double-stacking and empty running (+18% together). Long-haul is described separately, as it adds wagons per path.
+- README states that the model cannot yet tell which capacity limit binds.
+- Limitations: added the delay curve's omission of the interchange, and the need for cargo to fill extra payload.
+
+### Fixed
+- The original throughput headline is about 25% too high, not roughly 20%.
+
 ## 1.1.0
 
 ### Added

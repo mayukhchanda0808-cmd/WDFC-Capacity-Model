@@ -2,11 +2,13 @@
 
 An Excel model of the Vadodara (New Makarpura) to New JNPT section of the Western Dedicated Freight Corridor (432 km, double-line electrified). It estimates train capacity, turnaround time, fleet needs and tonnage, then asks what limits throughput and how to raise it.
 
-![More tonnes without more trains: estimated gains in net tonnes per train from long-haul trains, double-stacking and fewer empty runs](images/wdfc_tonnage_levers.png)
+![Estimated gains in average net tonnes per train from more double-stacking and fewer empty runs](images/wdfc_tonnage_levers.png)
 
 > **Status: scenario model, not a forecast.** Several inputs that drive the headline results are assumptions, not measured data. They are listed in [docs/assumptions.md](docs/assumptions.md), and the main weaknesses are in [docs/limitations.md](docs/limitations.md). Read both before quoting a number from this repo.
 
 ## What the model says
+
+**The model cannot yet tell which limit binds.** It puts the interchange cap (72, assumed) below mainline capacity (88.7 at 75% utilisation). At 60% utilisation, mainline capacity is about 71, so the mainline would bind instead.
 
 Under its own assumptions (all figures are trains per day per direction unless stated):
 
@@ -29,12 +31,17 @@ Instead of asking when train paths run out, the `Tonnage_Levers` tab asks how ma
 
 | Lever | Change tested | Gain per train |
 |---|---|---|
-| Long-haul (1.5 km) trains | 33% to 50% of trains | +12% |
 | Double-stacking | 30% to 60% of container trains | +11% |
 | Fewer empty runs | 75% to 80% loaded | +7% |
-| All three | | +33% |
+| Both together | | +18% |
 
-The gains interact, so they do not add up to 33%. The double-stack figure depends on an unsourced assumption (a single-stack train carries 50% of a double-stack train's tonnage). At 60% it falls to 8%, and at 70% to 6%. The tab shows this sensitivity.
+The gains interact, so they do not simply add.
+
+**Long-haul (1.5 km) trains are a different kind of lever.** Raising their share from 33% to 50% adds 12.5% to tonnes per train path, but none per wagon: a long-haul train is two rakes coupled, so the gain comes from running more wagons on each path. It helps when paths are scarce.
+
+More tonnes per train raises throughput only if there is cargo to fill it. Otherwise the same cargo moves in fewer trains.
+
+The double-stack figure depends on an unsourced assumption (a single-stack train carries 50% of a double-stack train's tonnage). At 60% it falls to 8%, and at 70% to 6%. The tab shows this sensitivity.
 
 **One correction to the original model:** its payload inputs treat every container train as double-stack, but only about 30% were at JNPT in late 2026. Rebased to that share, net tonnes per train fall from 3,690 to about 2,960, so the original throughput headline (265 kt/day, 97 MTPA per direction) is about 25% too high (the rebased figure is 20% lower). The original numbers are left unchanged in the workbook, and the tab includes a check row that reproduces them.
 

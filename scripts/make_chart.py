@@ -33,39 +33,52 @@ def main(xlsx: Path, out: Path) -> None:
             "save it once, then run this script again."
         )
 
+    # "Both together" is not a row on the tab, so it is worked out from the same inputs.
+    inp = openpyxl.load_workbook(xlsx, data_only=True)["Inputs_&_Baseline"]
+    v = {r: inp[f"B{r}"].value for r in (20, 21, 24, 26, 27, 28, 30, 31)}
+    single = ws["B6"].value
+
+    def tonnes(ds, loaded):
+        lh = v[20]
+        container = v[24] * ((1 - lh) * v[26] + lh * v[27]) * (ds + (1 - ds) * single)
+        bulk = v[28] * ((1 - lh) * v[30] + lh * v[31])
+        return loaded * (container + bulk)
+
+    both = tonnes(ws["B7"].value, ws["B9"].value) / tonnes(ws["B5"].value, v[21]) - 1
+    ds_now, ds_new, loaded_new = ws["B5"].value, ws["B7"].value, ws["B9"].value
     items = [
-        ("Long-haul trains", "share of trains: 33% → 50%", gains["Long-haul only"], BLUE, 3.55),
-        ("Double-stacking", "share of container trains: 30% → 60%", gains["Double-stack only"], BLUE, 2.55),
-        ("Fewer empty runs", "loaded ratio: 75% → 80%", gains["Loaded running only"], BLUE, 1.55),
-        ("All three together", "", gains["All three"], DARK_BLUE, 0.25),
+        ("Double-stacking", f"{ds_now:.0%} → {ds_new:.0%} of container trains", gains["Double-stack only"], BLUE, 2.65),
+        ("Fewer empty runs", f"loaded ratio {v[21]:.0%} → {loaded_new:.0%}", gains["Loaded running only"], BLUE, 1.5),
+        ("Both together", "", both, DARK_BLUE, 0.2),
     ]
 
     plt.rcParams["font.family"] = ["Liberation Sans", "DejaVu Sans"]
     fig = plt.figure(figsize=(6, 6), dpi=200, facecolor=BG)
     left = 0.07
-    fig.text(left, 0.935, "More tonnes without more trains", fontsize=19, fontweight="bold", color=INK)
-    fig.text(left, 0.890,
-             "Estimated gain in net tonnes per train\nVadodara–JNPT, Western Dedicated Freight Corridor",
+    fig.text(left, 0.93, "Carrying more on each train", fontsize=20, fontweight="bold", color=INK)
+    fig.text(left, 0.885,
+             "Estimated gain in average net tonnes per train\nVadodara–JNPT, Western Dedicated Freight Corridor",
              fontsize=10.5, color=MUTE, va="top", linespacing=1.4)
 
-    ax = fig.add_axes([left, 0.19, 0.86, 0.60], facecolor=BG)
+    ax = fig.add_axes([left, 0.25, 0.86, 0.53], facecolor=BG)
     for name, sub, value, color, y in items:
-        ax.barh(y, value * 100, height=0.34, color=color, linewidth=0)
-        ax.text(0, y + 0.43, name, fontsize=11.5, fontweight="bold", color=INK, va="center")
+        ax.barh(y, value * 100, height=0.38, color=color, linewidth=0)
+        ax.text(0, y + 0.47, name, fontsize=12.5, fontweight="bold", color=INK, va="center")
         if sub:
-            ax.text(12.5, y + 0.43, sub, fontsize=9, color=MUTE, va="center")
-        ax.text(value * 100 + 0.6, y, f"+{value * 100:.0f}%", fontsize=12, fontweight="bold", color=INK, va="center")
-    ax.axhline(1.02, color="#d9d8d3", lw=0.8)
+            ax.text(9, y + 0.47, sub, fontsize=9.5, color=MUTE, va="center")
+        ax.text(value * 100 + 0.4, y, f"+{value * 100:.0f}%", fontsize=13, fontweight="bold", color=INK, va="center")
+    ax.axhline(1.03, color="#d9d8d3", lw=0.8)
     ax.axvline(0, color="#8a8983", lw=0.8)
-    ax.set_xlim(0, 38)
-    ax.set_ylim(0, 4.15)
+    ax.set_xlim(0, 23)
+    ax.set_ylim(0, 3.6)
     ax.axis("off")
 
-    fig.text(left, 0.045,
+    fig.text(left, 0.04,
              "My scenario estimates, not DFCCIL operating data. Starting point: ~30% double-stacking at JNPT\n"
-             "(CONCOR, Nov 2026). The 33% long-haul and 75% loaded figures are model assumptions. Assumes a\n"
-             "single-stack train carries half the tonnage of a double-stack one. Gains interact, so they do not simply add.",
-             fontsize=7.6, color=MUTE, linespacing=1.6)
+             "(CONCOR, Nov 2026). The 75% loaded figure and the fleet mix are model assumptions. Assumes a\n"
+             "single-stack train carries half the tonnage of a double-stack one; at 70%, the double-stacking\n"
+             f"gain falls from {gains['Double-stack only']:.0%} to {ws['B23'].value:.0%}. Gains interact, so they do not simply add.",
+             fontsize=7.8, color=MUTE, linespacing=1.6)
 
     fig.savefig(out, facecolor=BG)
     print(f"Wrote {out}")

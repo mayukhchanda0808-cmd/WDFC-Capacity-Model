@@ -39,6 +39,14 @@ Trainsets and rakes (B68, B69) assume every train completes a 38.4-hour round tr
 
 Signal spacing, overlap distance, rake lengths and similar inputs carry the model author's `EMPIRICAL` tag and cite DFCCIL or RDSO. They have not been checked against primary documents here.
 
+## 9. The delay curve ignores the interchange
+
+`Congestion_Stress_Test` queues trains against the mainline's theoretical capacity (118.3) only. It reaches the 30-minute ceiling at about 97 trains a day, well past the 72-train interchange cap, and says nothing about queuing at the interchange itself.
+
+## 10. Extra payload needs extra cargo
+
+The tonnage levers estimate what each train could carry. Throughput rises only if there is demand to fill it. The long-haul lever also needs more wagons: it adds tonnes per train path, not per wagon.
+
 ## Fixes made in this repo
 
 - `OAT_&_TAT_Sensitivity!C8` said the favourable direction for the feeder cap was -20%. It is +20% (raising the cap helps), and the label now reads that way.
