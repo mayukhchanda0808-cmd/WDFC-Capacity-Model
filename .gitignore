@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Excel lock/temp files
+~$*.xlsx
+.~lock.*#
+
+# Output from scripts/add_tonnage_levers.py (the recalculated copy in model/ is the one to keep)
+model/rebuilt_with_tonnage_levers.xlsx
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
