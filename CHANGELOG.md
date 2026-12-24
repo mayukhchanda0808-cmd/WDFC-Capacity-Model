@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.2
+
+### Fixed
+- Delay tab: shows "Over capacity" instead of negative delays when demand reaches capacity (the plotted delay is held at 120 min).
+- Delay tab: the surge delay now follows the surge input (B39) instead of a fixed 1.3.
+
+### Changed
+- Two-way matrices: the first payload column is the rebased payload, the surge target uses that payload, and colours show whether each cell meets it.
+
 ## 1.1.1
 
 ### Changed

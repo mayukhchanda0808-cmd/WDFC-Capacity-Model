@@ -1,7 +1,8 @@
 """Add the Tonnage_Levers tab to the original WDFC model.
 
-Reads the original workbook, adds one new sheet of live formulas and fixes one
-label in the OAT sheet, then writes a new file. The original is never modified.
+Reads the original workbook, adds one new sheet of live formulas, fixes one label
+in the OAT sheet and repairs the delay tab and two-way matrices, then writes a
+new file. The original is never modified.
 
 Usage (from the repo root):
     python scripts/add_tonnage_levers.py
@@ -14,6 +15,8 @@ import argparse
 from pathlib import Path
 
 import openpyxl
+from openpyxl.formatting.formatting import ConditionalFormattingList
+from openpyxl.formatting.rule import FormulaRule
 from openpyxl.styles import Alignment, Font, PatternFill
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +32,40 @@ def font(**kw):
 
 def fill(color):
     return PatternFill("solid", fgColor=color)
+
+
+def fix_delay_tab(ws) -> None:
+    """The queue formula is only valid while demand is below capacity."""
+    cap = f"{INPUTS}$B$56"
+    for addr, demand in (("B6", f"{INPUTS}$B$32"), ("B7", f"{INPUTS}$B$32*(1+{INPUTS}$B$39)")):
+        rho = f"(({demand})/{cap})"
+        ws[addr] = (f'=IF({rho}<1,{INPUTS}$B$36+({rho}*{INPUTS}$B$53/(2*(1-{rho})))'
+                    f'*(1+{INPUTS}$B$37^2),"Over capacity")')
+    for r in range(11, 35):
+        ws[f"C{r}"] = (f'=IF(B{r}<1,(B{r}*{INPUTS}$B$53/(2*(1-B{r})))*(1+{INPUTS}$B$37^2),'
+                       f'"Over capacity")')
+        # 120 min is the ceiling the tab already applies to the chart.
+        ws[f"D{r}"] = f"=IF(B{r}<1,MIN(120,{INPUTS}$B$36+C{r}),120)"
+
+
+def fix_matrices(ws) -> None:
+    """Show the rebased payload and colour cells by whether they meet the target."""
+    rebased_t = "Tonnage_Levers!$E$12"
+    for addr in ("B6", "B17"):
+        ws[addr] = f"={rebased_t}/{INPUTS}$B$21"
+        ws[addr].number_format = "#,##0"
+    ws["B3"] = f"={INPUTS}B32*(1+{INPUTS}B39)*{rebased_t}/1000"
+    ws["A2"] = (f'="Target = current demand ("&{INPUTS}B32&" tr/d) plus "&TEXT({INPUTS}B39,"0%")'
+                f'&" at the rebased net payload ("&TEXT({rebased_t},"#,##0")&" t) = "'
+                f'&TEXT(B3,"0.0")&" kt/day/dir. Green meets the target, red does not. '
+                f'The first payload column is today (rebased)."')
+    ws.conditional_formatting = ConditionalFormattingList()
+    for rng in ("B7:H13", "B18:H24"):
+        first = rng.split(":")[0]
+        for test, color in ((">=", "BBF7D0"), ("<", "FEE2E2")):
+            ws.conditional_formatting.add(rng, FormulaRule(
+                formula=[f"{first}{test}$B$3"],
+                fill=PatternFill("solid", start_color=color, end_color=color)))
 
 
 def build(src: Path, out: Path) -> None:
@@ -122,6 +159,9 @@ def build(src: Path, out: Path) -> None:
     ws.page_setup.orientation = "landscape"
     ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.page_setup.fitToHeight = 0
+
+    fix_delay_tab(wb["Congestion_Stress_Test"])
+    fix_matrices(wb["2Way_Sensitivity_Matrix"])
 
     wb.save(out)
     print(f"Wrote {out}")
